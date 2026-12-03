@@ -1,0 +1,6 @@
+# Versiones instaladas en la Arduino UNO Q (Python 3.13.5, ARM64), octubre de 2026
+flask==3.1.3
+waitress==3.0.2
+numpy==2.5.4
+opencv-python-headless==4.14.0.94
+onnxruntime==1.31.0

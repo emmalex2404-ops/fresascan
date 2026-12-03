@@ -1,0 +1,23 @@
+# /etc/systemd/system/fresascan.service
+# Arranca FresaScan automáticamente al encender la placa y lo reinicia si falla.
+# SUPUESTO: usuario "arduino" y proyecto en /home/arduino/fresascan. Ajusta ambos si difieren.
+#   sudo cp sistema/fresascan.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now fresascan
+#   journalctl -u fresascan -f        # ver el log en vivo
+[Unit]
+Description=FresaScan - Detector de Mancha Angular (Flask + YOLO ONNX)
+After=network-online.target NetworkManager.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=arduino
+WorkingDirectory=/home/arduino/fresascan
+Environment=UMBRAL_CONF=0.35
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/arduino/fresascan/.venv/bin/waitress-serve --host=0.0.0.0 --port=5000 --threads=4 app:app
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,17 @@
+# Entorno virtual y cachés de Python
+.venv/
+__pycache__/
+*.pyc
+
+# Datos generados en la placa
+fresascan/datos/*.db*
+fresascan/static/subidas/
+fresascan/static/resultados/
+fresascan/static/vendor/tailwind.js
+
+# Fotos de prueba y resultados de probar_modelo.py
+*_resultado.jpg
+
+# Entrenamiento (se generan en Colab)
+runs/
+*.pt

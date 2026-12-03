@@ -41,7 +41,9 @@ El modelo se llama `mancha_angular.onnx` porque el proyecto empezó solo con esa
 
 ## Versiones usadas
 
-Son las más recientes que existían el 16 de octubre de 2026, cuando se instaló la placa. `requirements.txt` y `entrenar_colab.py` las fijan con `==` para obtener exactamente las mismas.
+Son las versiones que se usaron al hacer el proyecto: las más nuevas que había el 16 de octubre de 2026, cuando se instaló la placa.
+
+¿Por qué importa? Los programas se actualizan seguido y una versión nueva a veces hace que algo deje de funcionar. Por eso `requirements.txt` y `entrenar_colab.py` ya dicen qué versión exacta instalar de cada librería, por ejemplo `flask==3.1.3` (el `==` significa "instala exactamente esta versión"). No tienes que hacer nada extra: con los comandos de esta guía se instalan solas las mismas versiones.
 
 | Programa o librería | Versión | Dónde |
 | --- | --- | --- |
@@ -142,7 +144,15 @@ Si la red de la escuela no deja que el celular vea a la placa, conecta ambos al 
 sudo nmcli device wifi connect "<nombre-hotspot>" password "<clave>"
 ```
 
-### API
+### Cómo decide el diagnóstico
+
+1. El detector ajusta la foto a 640 × 640 px, el modelo propone 8,400 recuadros y se quedan los de 35 % de confianza o más, sin repetidos (NMS).
+2. Si aparece Mancha Angular, ese es el diagnóstico. Si no, gana la enfermedad con mayor confianza. Si no hay nada, la hoja se reporta como "Sana".
+3. Severidad por número de lesiones: 1 a 3 leve, 4 a 9 moderada, 10 o más severa.
+
+## Para saber más: la API (opcional)
+
+No hace falta para instalar ni usar FresaScan; es lo que la página web usa por dentro para hablar con la placa.
 
 | Ruta | Método | Función |
 | --- | --- | --- |
@@ -150,12 +160,6 @@ sudo nmcli device wifi connect "<nombre-hotspot>" password "<clave>"
 | `/api/estado` | GET | Si el sistema está listo, clases del modelo y total de análisis |
 | `/api/analizar` | POST | Recibe la foto (JPG, PNG, WEBP o BMP, hasta 20 MB), la analiza y guarda el registro |
 | `/api/historial` | GET | Últimos análisis (20 por defecto, máximo 100) |
-
-### Cómo decide el diagnóstico
-
-1. El detector ajusta la foto a 640 × 640 px, el modelo propone 8,400 recuadros y se quedan los de 35 % de confianza o más, sin repetidos (NMS).
-2. Si aparece Mancha Angular, ese es el diagnóstico. Si no, gana la enfermedad con mayor confianza. Si no hay nada, la hoja se reporta como "Sana".
-3. Severidad por número de lesiones: 1 a 3 leve, 4 a 9 moderada, 10 o más severa.
 
 ## Arranque automático (sin probar todavía)
 

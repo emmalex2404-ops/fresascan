@@ -41,7 +41,9 @@ El modelo se llama `mancha_angular.onnx` porque el proyecto empezó solo con esa
 
 ## Versiones usadas
 
-Son las más recientes que existían el 16 de octubre de 2026, cuando se instaló la placa. `requirements.txt` y `entrenar_colab.py` las fijan con `==` para obtener exactamente las mismas.
+Son las versiones que se usaron al hacer el proyecto: las más nuevas que había el 16 de octubre de 2026, cuando se instaló la placa.
+
+¿Por qué importa? Los programas se actualizan seguido y una versión nueva a veces hace que algo deje de funcionar. Por eso `requirements.txt` y `entrenar_colab.py` ya dicen qué versión exacta instalar de cada librería, por ejemplo `flask==3.1.3` (el `==` significa "instala exactamente esta versión"). No tienes que hacer nada extra: con los comandos de esta guía se instalan solas las mismas versiones.
 
 | Programa o librería | Versión | Dónde |
 | --- | --- | --- |
@@ -70,12 +72,24 @@ Son las más recientes que existían el 16 de octubre de 2026, cuando se instal�
 
 El repositorio ya trae el modelo entrenado. Este paso solo hace falta para volver a entrenarlo.
 
+### 1.1 Conseguir el dataset en Roboflow
+
+1. Crea una cuenta gratis en [roboflow.com](https://roboflow.com) y un *workspace* (tu espacio de trabajo).
+2. Abre el dataset "Strawberry" en Roboflow Universe (7 clases, unas 2,460 imágenes).
+3. Pulsa **Fork Dataset** y elige tu workspace: así se copian las imágenes con sus recuadros a tu cuenta.
+4. Revisa que estén las 7 clases sin cambiarles el nombre: `angular_leafspot`, `anthracnose_fruit_rot`, `blossom_blight`, `gray_mold`, `leaf_spot`, `powdery_mildew_fruit`, `powdery_mildew_leaf`.
+5. (Opcional) Sube tus propias fotos con **Upload** y etiquétalas en **Annotate**: un recuadro por lesión con su clase. Las hojas sanas van sin recuadros.
+6. Genera una versión (**Versions** / **Generate**) con *Auto-Orient* y *Resize* a 640 × 640, y pulsa **Create**.
+7. En esa versión pulsa **Download Dataset**, elige el formato **YOLOv8** y **Show download code**. Copia el código que aparece: trae tu clave, tu workspace, tu proyecto y el número de versión (en tu copia suele ser la 1).
+
+### 1.2 Entrenar en Google Colab
+
 1. Abre `entrenamiento/entrenar_colab.py` en Google Colab con GPU (Entorno de ejecución > Cambiar tipo > T4 GPU). Cada bloque marcado como "Celda" va en una celda.
 2. Instala las librerías:
    ```
    !pip install -q ultralytics==8.4.178 roboflow==1.7.1 onnx==1.23.2 onnxslim==0.1.98 onnxruntime==1.31.0
    ```
-3. Pon tu clave de API de Roboflow, tu workspace y tu proyecto. El dataset usado es "Strawberry", versión 2, con 7 clases y unas 2,460 imágenes de 640 × 640 px. **No subas tu clave de API a GitHub.**
+3. En la celda 2, reemplaza las líneas de ejemplo por el código que copiaste de Roboflow. **No subas tu clave de API a GitHub.**
 4. Entrena: `YOLO("yolov8n.pt").train(data=..., epochs=50, imgsz=640)`.
 5. Evalúa con `.val()` y exporta:
    ```python
@@ -142,7 +156,15 @@ Si la red de la escuela no deja que el celular vea a la placa, conecta ambos al 
 sudo nmcli device wifi connect "<nombre-hotspot>" password "<clave>"
 ```
 
-### API
+### Cómo decide el diagnóstico
+
+1. El detector ajusta la foto a 640 × 640 px, el modelo propone 8,400 recuadros y se quedan los de 35 % de confianza o más, sin repetidos (NMS).
+2. Si aparece Mancha Angular, ese es el diagnóstico. Si no, gana la enfermedad con mayor confianza. Si no hay nada, la hoja se reporta como "Sana".
+3. Severidad por número de lesiones: 1 a 3 leve, 4 a 9 moderada, 10 o más severa.
+
+## Para saber más: la API (opcional)
+
+No hace falta para instalar ni usar FresaScan; es lo que la página web usa por dentro para hablar con la placa.
 
 | Ruta | Método | Función |
 | --- | --- | --- |
@@ -150,12 +172,6 @@ sudo nmcli device wifi connect "<nombre-hotspot>" password "<clave>"
 | `/api/estado` | GET | Si el sistema está listo, clases del modelo y total de análisis |
 | `/api/analizar` | POST | Recibe la foto (JPG, PNG, WEBP o BMP, hasta 20 MB), la analiza y guarda el registro |
 | `/api/historial` | GET | Últimos análisis (20 por defecto, máximo 100) |
-
-### Cómo decide el diagnóstico
-
-1. El detector ajusta la foto a 640 × 640 px, el modelo propone 8,400 recuadros y se quedan los de 35 % de confianza o más, sin repetidos (NMS).
-2. Si aparece Mancha Angular, ese es el diagnóstico. Si no, gana la enfermedad con mayor confianza. Si no hay nada, la hoja se reporta como "Sana".
-3. Severidad por número de lesiones: 1 a 3 leve, 4 a 9 moderada, 10 o más severa.
 
 ## Arranque automático (sin probar todavía)
 

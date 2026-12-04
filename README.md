@@ -72,12 +72,24 @@ Son las versiones que se usaron al hacer el proyecto: las más nuevas que había
 
 El repositorio ya trae el modelo entrenado. Este paso solo hace falta para volver a entrenarlo.
 
+### 1.1 Conseguir el dataset en Roboflow
+
+1. Crea una cuenta gratis en [roboflow.com](https://roboflow.com) y un *workspace* (tu espacio de trabajo).
+2. Abre el dataset "Strawberry" en Roboflow Universe (7 clases, unas 2,460 imágenes).
+3. Pulsa **Fork Dataset** y elige tu workspace: así se copian las imágenes con sus recuadros a tu cuenta.
+4. Revisa que estén las 7 clases sin cambiarles el nombre: `angular_leafspot`, `anthracnose_fruit_rot`, `blossom_blight`, `gray_mold`, `leaf_spot`, `powdery_mildew_fruit`, `powdery_mildew_leaf`.
+5. (Opcional) Sube tus propias fotos con **Upload** y etiquétalas en **Annotate**: un recuadro por lesión con su clase. Las hojas sanas van sin recuadros.
+6. Genera una versión (**Versions** / **Generate**) con *Auto-Orient* y *Resize* a 640 × 640, y pulsa **Create**.
+7. En esa versión pulsa **Download Dataset**, elige el formato **YOLOv8** y **Show download code**. Copia el código que aparece: trae tu clave, tu workspace, tu proyecto y el número de versión (en tu copia suele ser la 1).
+
+### 1.2 Entrenar en Google Colab
+
 1. Abre `entrenamiento/entrenar_colab.py` en Google Colab con GPU (Entorno de ejecución > Cambiar tipo > T4 GPU). Cada bloque marcado como "Celda" va en una celda.
 2. Instala las librerías:
    ```
    !pip install -q ultralytics==8.4.178 roboflow==1.7.1 onnx==1.23.2 onnxslim==0.1.98 onnxruntime==1.31.0
    ```
-3. Pon tu clave de API de Roboflow, tu workspace y tu proyecto. El dataset usado es "Strawberry", versión 2, con 7 clases y unas 2,460 imágenes de 640 × 640 px. **No subas tu clave de API a GitHub.**
+3. En la celda 2, reemplaza las líneas de ejemplo por el código que copiaste de Roboflow. **No subas tu clave de API a GitHub.**
 4. Entrena: `YOLO("yolov8n.pt").train(data=..., epochs=50, imgsz=640)`.
 5. Evalúa con `.val()` y exporta:
    ```python

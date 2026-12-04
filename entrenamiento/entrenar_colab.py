@@ -7,11 +7,12 @@
 # !pip install -q ultralytics==8.4.178 roboflow==1.7.1 onnx==1.23.2 onnxslim==0.1.98 onnxruntime==1.31.0
 
 # ---------- Celda 2: descargar el dataset versionado desde Roboflow ----------
+# Reemplaza estas líneas por el código de Roboflow: tu versión > Download Dataset > YOLOv8 > Show download code.
 from roboflow import Roboflow
 
 rf = Roboflow(api_key="TU_API_KEY")                      # Roboflow > Settings > API Keys
 proyecto = rf.workspace("TU_WORKSPACE").project("TU_PROYECTO")    # copia ambos del enlace del dataset en Roboflow
-dataset = proyecto.version(2).download("yolov8")          # FresaScan usó la versión 2 (carpeta Strawberry-2)
+dataset = proyecto.version(1).download("yolov8")          # usa el número de versión que te muestre Roboflow
 DATA_YAML = f"{dataset.location}/data.yaml"
 print(open(DATA_YAML).read())
 
